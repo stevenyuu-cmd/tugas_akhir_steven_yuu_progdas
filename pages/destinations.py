@@ -1,8 +1,10 @@
 
 import customtkinter as ctk
 import json
+import shutil
+import uuid
 from pathlib import Path
-from tkinter import messagebox
+from tkinter import messagebox, filedialog
 from PIL import Image
 
 
@@ -11,7 +13,6 @@ class DestinationsPage(ctk.CTkFrame):
     def __init__(self, parent):
         super().__init__(parent, fg_color="transparent")
 
-        # Lokasi file
         self.project_folder = Path(__file__).resolve().parent.parent
 
         self.data_file = self.project_folder / "data" / "destinations.json"
@@ -46,6 +47,8 @@ class DestinationsPage(ctk.CTkFrame):
 
     def save_destinations(self):
         try:
+            self.data_file.parent.mkdir(parents=True, exist_ok=True)
+
             with open(self.data_file, "w", encoding="utf-8") as file:
                 json.dump(
                     self.destinations,
@@ -54,11 +57,14 @@ class DestinationsPage(ctk.CTkFrame):
                     ensure_ascii=False
                 )
 
+            return True
+
         except OSError as error:
             messagebox.showerror(
                 "Error",
                 f"Failed to save data:\n{error}"
             )
+            return False
 
     # =====================================
     # HEADER
@@ -176,6 +182,16 @@ class DestinationsPage(ctk.CTkFrame):
 
     def get_destination_image(self, destination):
 
+        # Use uploaded image first
+        custom_image = destination.get("image")
+
+        if custom_image:
+            image_path = self.image_folder / custom_image
+
+            if image_path.exists():
+                return image_path
+
+        # Use default images if no uploaded image
         name = destination.get("name", "").lower()
 
         image_mapping = {
@@ -278,13 +294,11 @@ class DestinationsPage(ctk.CTkFrame):
 
                 self.image_refs.append(destination_image)
 
-                image_label = ctk.CTkLabel(
+                ctk.CTkLabel(
                     card,
                     text="",
                     image=destination_image
-                )
-
-                image_label.pack(
+                ).pack(
                     side="left",
                     padx=(15, 5),
                     pady=12
@@ -300,11 +314,7 @@ class DestinationsPage(ctk.CTkFrame):
                     fg_color="#DCEEFF",
                     text_color="#356B99",
                     corner_radius=12
-                ).pack(
-                    side="left",
-                    padx=(15, 5),
-                    pady=12
-                )
+                ).pack(side="left", padx=(15, 5), pady=12)
 
         else:
 
@@ -316,11 +326,7 @@ class DestinationsPage(ctk.CTkFrame):
                 fg_color="#DCEEFF",
                 text_color="#356B99",
                 corner_radius=12
-            ).pack(
-                side="left",
-                padx=(15, 5),
-                pady=12
-            )
+            ).pack(side="left", padx=(15, 5), pady=12)
 
         # Destination information
 
@@ -419,7 +425,6 @@ class DestinationsPage(ctk.CTkFrame):
     # =====================================
 
     def add_destination(self):
-
         self.open_destination_form("Add Destination")
 
     # =====================================
@@ -441,7 +446,7 @@ class DestinationsPage(ctk.CTkFrame):
 
         window = ctk.CTkToplevel(self)
         window.title(title)
-        window.geometry("450x550")
+        window.geometry("450x650")
         window.resizable(False, False)
         window.transient(self.winfo_toplevel())
         window.grab_set()
@@ -481,6 +486,59 @@ class DestinationsPage(ctk.CTkFrame):
 
             entries[key] = entry
 
+        # Image selection
+
+        selected_image = [None]
+
+        current_image_name = (
+            destination.get("image", "")
+            if destination else ""
+        )
+
+        image_label = ctk.CTkLabel(
+            window,
+            text=(
+                f"Current image: {current_image_name}"
+                if current_image_name
+                else "No image selected"
+            ),
+            font=("Arial", 12),
+            text_color="#7890A5"
+        )
+        image_label.pack(pady=(12, 5))
+
+        def choose_image():
+
+            file_path = filedialog.askopenfilename(
+                parent=window,
+                title="Choose Destination Image",
+                filetypes=[
+                    ("Image Files", "*.png *.jpg *.jpeg"),
+                    ("All Files", "*.*")
+                ]
+            )
+
+            if file_path:
+
+                selected_image[0] = Path(file_path)
+
+                image_label.configure(
+                    text=f"Selected: {selected_image[0].name}"
+                )
+
+        ctk.CTkButton(
+            window,
+            text="Choose Image",
+            width=180,
+            height=38,
+            corner_radius=10,
+            fg_color="#8AB9E0",
+            hover_color="#659BCB",
+            command=choose_image
+        ).pack(pady=5)
+
+        # Save function
+
         def save():
 
             name = entries["name"].get().strip()
@@ -496,6 +554,7 @@ class DestinationsPage(ctk.CTkFrame):
                 description,
                 price_text
             ]):
+
                 messagebox.showwarning(
                     "Incomplete Data",
                     "Please fill in all fields.",
@@ -510,12 +569,60 @@ class DestinationsPage(ctk.CTkFrame):
                     raise ValueError
 
             except ValueError:
+
                 messagebox.showerror(
                     "Invalid Price",
                     "Ticket price must be a non-negative number.",
                     parent=window
                 )
                 return
+
+            # Copy selected image into project folder
+
+            image_filename = current_image_name
+
+            if selected_image[0]:
+
+                source_path = selected_image[0]
+                allowed_extensions = [".png", ".jpg", ".jpeg"]
+
+                if source_path.suffix.lower() not in allowed_extensions:
+
+                    messagebox.showerror(
+                        "Invalid Image",
+                        "Please choose a PNG, JPG, or JPEG image.",
+                        parent=window
+                    )
+                    return
+
+                try:
+                    self.image_folder.mkdir(
+                        parents=True,
+                        exist_ok=True
+                    )
+
+                    image_filename = (
+                        f"{uuid.uuid4().hex}{source_path.suffix.lower()}"
+                    )
+
+                    destination_path = self.image_folder / image_filename
+
+                    # Verify that the selected file is a valid image
+                    with Image.open(source_path) as image:
+                        image.verify()
+
+                    shutil.copy2(source_path, destination_path)
+
+                except Exception as error:
+
+                    messagebox.showerror(
+                        "Image Error",
+                        f"Could not use this image:\n{error}",
+                        parent=window
+                    )
+                    return
+
+            # Update existing destination
 
             if destination:
 
@@ -526,6 +633,11 @@ class DestinationsPage(ctk.CTkFrame):
                     "description": description,
                     "ticket_price": ticket_price
                 })
+
+                if image_filename:
+                    destination["image"] = image_filename
+
+            # Create new destination
 
             else:
 
@@ -543,18 +655,22 @@ class DestinationsPage(ctk.CTkFrame):
                     "ticket_price": ticket_price
                 }
 
+                if image_filename:
+                    new_destination["image"] = image_filename
+
                 self.destinations.append(new_destination)
 
-            self.save_destinations()
-            self.update_categories()
-            self.display_destinations()
+            if self.save_destinations():
 
-            window.destroy()
+                self.update_categories()
+                self.display_destinations()
 
-            messagebox.showinfo(
-                "Success",
-                "Destination saved successfully!"
-            )
+                window.destroy()
+
+                messagebox.showinfo(
+                    "Success",
+                    "Destination saved successfully!"
+                )
 
         ctk.CTkButton(
             window,
@@ -583,11 +699,12 @@ class DestinationsPage(ctk.CTkFrame):
 
             self.destinations.remove(destination)
 
-            self.save_destinations()
-            self.update_categories()
-            self.display_destinations()
+            if self.save_destinations():
 
-            messagebox.showinfo(
-                "Success",
-                "Destination deleted successfully!"
-            )
+                self.update_categories()
+                self.display_destinations()
+
+                messagebox.showinfo(
+                    "Success",
+                    "Destination deleted successfully!"
+                )

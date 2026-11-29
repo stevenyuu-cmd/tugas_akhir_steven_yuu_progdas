@@ -45,6 +45,7 @@
         "city": "tokyo",
         "category": "entertainment",
         "description": "shopping",
-        "ticket_price": 10000000
+        "ticket_price": 10000000,
+        "image": "fe0e664ab1fd47d084e1de68e9dce239.jpg"
     }
 ]
