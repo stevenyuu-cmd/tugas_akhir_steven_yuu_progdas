@@ -1,6 +1,13 @@
 
 import customtkinter as ctk
 
+# Import halaman dari folder pages
+from pages.destinations import DestinationsPage
+from pages.itinerary import ItineraryPage
+from pages.budget import BudgetPage
+from pages.my_trips import MyTripsPage
+from pages.settings import SettingsPage
+
 
 # ==========================================
 # 1. KONFIGURASI APLIKASI
@@ -29,17 +36,14 @@ class Voyage(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        # Pengaturan window
         self.title("Voyage - Travel Planner")
         self.geometry("1100x700")
         self.minsize(850, 600)
         self.configure(fg_color=BG_COLOR)
 
-        # Membuat tampilan utama
         self.create_sidebar()
         self.create_main_area()
 
-        # Halaman pertama
         self.show_dashboard()
 
     # ======================================
@@ -58,7 +62,6 @@ class Voyage(ctk.CTk):
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
 
-        # Logo dan nama aplikasi
         logo = ctk.CTkLabel(
             self.sidebar,
             text="✈ Voyage",
@@ -75,7 +78,6 @@ class Voyage(ctk.CTk):
         )
         subtitle.pack(pady=(0, 35))
 
-        # Menu navigasi
         menu_items = [
             ("⌂  Home", self.show_dashboard),
             ("✈  Destinations", self.show_destinations),
@@ -102,7 +104,6 @@ class Voyage(ctk.CTk):
 
             button.pack(fill="x", padx=18, pady=5)
 
-        # Footer sidebar
         footer = ctk.CTkLabel(
             self.sidebar,
             text="Made with love ♡",
@@ -139,14 +140,13 @@ class Voyage(ctk.CTk):
             widget.destroy()
 
     # ======================================
-    # 6. HALAMAN DASHBOARD
+    # 6. DASHBOARD HOME
     # ======================================
 
     def show_dashboard(self):
 
         self.clear_main_area()
 
-        # Header
         header = ctk.CTkFrame(
             self.main_area,
             fg_color="transparent"
@@ -169,7 +169,6 @@ class Voyage(ctk.CTk):
         )
         description.pack(anchor="w", pady=5)
 
-        # Welcome card
         welcome = ctk.CTkFrame(
             self.main_area,
             fg_color=PRIMARY_COLOR,
@@ -195,7 +194,6 @@ class Voyage(ctk.CTk):
         )
         welcome_text.pack(anchor="w", padx=25)
 
-        # Statistics title
         stats_title = ctk.CTkLabel(
             self.main_area,
             text="Your Travel Overview",
@@ -204,7 +202,6 @@ class Voyage(ctk.CTk):
         )
         stats_title.pack(anchor="w", padx=35, pady=(15, 10))
 
-        # Statistics cards
         stats_frame = ctk.CTkFrame(
             self.main_area,
             fg_color="transparent"
@@ -223,7 +220,6 @@ class Voyage(ctk.CTk):
             stats_frame, "$", "Total Budget", "Rp 0"
         )
 
-        # Bottom information
         info = ctk.CTkFrame(
             self.main_area,
             fg_color=CARD_COLOR,
@@ -248,7 +244,7 @@ class Voyage(ctk.CTk):
         info_text.pack(anchor="w", padx=20, pady=(0, 18))
 
     # ======================================
-    # 7. MEMBUAT KARTU STATISTIK
+    # 7. KARTU STATISTIK
     # ======================================
 
     def create_stat_card(self, parent, icon, title, value):
@@ -267,95 +263,60 @@ class Voyage(ctk.CTk):
             pady=5
         )
 
-        icon_label = ctk.CTkLabel(
+        ctk.CTkLabel(
             card,
             text=icon,
             font=("Arial", 25),
             text_color=PRIMARY_COLOR
-        )
-        icon_label.pack(pady=(18, 5))
+        ).pack(pady=(18, 5))
 
-        title_label = ctk.CTkLabel(
+        ctk.CTkLabel(
             card,
             text=title,
             font=("Arial", 12),
             text_color=TEXT_COLOR
-        )
-        title_label.pack()
+        ).pack()
 
-        value_label = ctk.CTkLabel(
+        ctk.CTkLabel(
             card,
             text=value,
             font=("Arial", 21, "bold"),
             text_color=DARK_BLUE
-        )
-        value_label.pack(pady=(5, 18))
+        ).pack(pady=(5, 18))
 
     # ======================================
-    # 8. HALAMAN MENU LAINNYA
+    # 8. SISTEM NAVIGASI HALAMAN
     # ======================================
 
-    def show_destinations(self):
-        self.show_placeholder(
-            "Destinations",
-            "Discover beautiful places to visit! ✈"
-        )
-
-    def show_itinerary(self):
-        self.show_placeholder(
-            "Itinerary Planner",
-            "Plan your travel schedule here."
-        )
-
-    def show_budget(self):
-        self.show_placeholder(
-            "Budget Planner",
-            "Manage your travel expenses here."
-        )
-
-    def show_trips(self):
-        self.show_placeholder(
-            "My Trips",
-            "Your saved trips will appear here."
-        )
-
-    def show_settings(self):
-        self.show_placeholder(
-            "Settings",
-            "Manage your application settings here."
-        )
-
-    # ======================================
-    # 9. TAMPILAN SEMENTARA MENU
-    # ======================================
-
-    def show_placeholder(self, title, description):
+    def show_page(self, page_class):
 
         self.clear_main_area()
 
-        heading = ctk.CTkLabel(
-            self.main_area,
-            text=title,
-            font=("Arial", 28, "bold"),
-            text_color=DARK_BLUE
-        )
-        heading.pack(anchor="w", padx=35, pady=(45, 10))
+        page = page_class(self.main_area)
 
-        message = ctk.CTkLabel(
-            self.main_area,
-            text=description,
-            font=("Arial", 15),
-            text_color=TEXT_COLOR
+        page.pack(
+            fill="both",
+            expand=True
         )
-        message.pack(anchor="w", padx=35, pady=5)
 
-        notice = ctk.CTkLabel(
-            self.main_area,
-            text="Coming Soon! ☁",
-            font=("Arial", 20, "bold"),
-            text_color=PRIMARY_COLOR
-        )
-        notice.pack(pady=80)
+    # ======================================
+    # 9. MENU NAVIGASI
+    # ======================================
+
+    def show_destinations(self):
+        self.show_page(DestinationsPage)
+
+    def show_itinerary(self):
+        self.show_page(ItineraryPage)
+
+    def show_budget(self):
+        self.show_page(BudgetPage)
+
+    def show_trips(self):
+        self.show_page(MyTripsPage)
+
+    def show_settings(self):
+        self.show_page(SettingsPage)
 
 
 # ==========================================

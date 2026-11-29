@@ -1,0 +1,43 @@
+
+[
+    {
+        "id": 1,
+        "name": "Candi Borobudur",
+        "city": "Magelang",
+        "category": "Historical",
+        "description": "Candi Buddha yang terkenal dengan arsitektur dan sejarahnya.",
+        "ticket_price": 50000
+    },
+    {
+        "id": 2,
+        "name": "Pantai Kuta",
+        "city": "Bali",
+        "category": "Beach",
+        "description": "Pantai populer dengan pemandangan matahari terbenam.",
+        "ticket_price": 10000
+    },
+    {
+        "id": 3,
+        "name": "Gunung Bromo",
+        "city": "Probolinggo",
+        "category": "Nature",
+        "description": "Destinasi wisata alam dengan pemandangan pegunungan.",
+        "ticket_price": 29000
+    },
+    {
+        "id": 4,
+        "name": "Malioboro",
+        "city": "Yogyakarta",
+        "category": "Shopping",
+        "description": "Kawasan wisata belanja dan kuliner di Yogyakarta.",
+        "ticket_price": 0
+    },
+    {
+        "id": 5,
+        "name": "Danau Toba",
+        "city": "Sumatera Utara",
+        "category": "Nature",
+        "description": "Danau vulkanik yang memiliki pemandangan alam indah.",
+        "ticket_price": 0
+    }
+]
