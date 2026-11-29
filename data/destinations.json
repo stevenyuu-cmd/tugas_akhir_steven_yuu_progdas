@@ -1,4 +1,3 @@
-
 [
     {
         "id": 1,
@@ -39,5 +38,13 @@
         "category": "Nature",
         "description": "Danau vulkanik yang memiliki pemandangan alam indah.",
         "ticket_price": 0
+    },
+    {
+        "id": 6,
+        "name": "jepang",
+        "city": "tokyo",
+        "category": "entertainment",
+        "description": "shopping",
+        "ticket_price": 10000000
     }
 ]

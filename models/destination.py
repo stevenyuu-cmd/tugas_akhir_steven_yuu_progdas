@@ -1,4 +1,3 @@
-
 class Destination:
     def __init__(self, destination_id, name, city, category, description, ticket_price):
         self.destination_id = destination_id

@@ -1,2 +1,16 @@
-
-[]
+[
+    {
+        "id": 1,
+        "trip_name": "chrismast in tokyo",
+        "destination": "jepang",
+        "start_date": "12-12-2026",
+        "end_date": "25-12-2026",
+        "total_budget": 10000000,
+        "expenses": {
+            "transport": 1500000,
+            "accommodation": 3000000,
+            "food": 2500000,
+            "tickets": 4000000
+        }
+    }
+]
