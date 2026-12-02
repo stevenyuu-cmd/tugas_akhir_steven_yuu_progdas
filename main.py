@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 # Import halaman dari folder pages
+from pages.home import HomePage
 from pages.destinations import DestinationsPage
 from pages.itinerary import ItineraryPage
 from pages.budget import BudgetPage
@@ -24,7 +25,6 @@ BG_COLOR = "#F2F8FF"
 SIDEBAR_COLOR = "#FFFFFF"
 PRIMARY_COLOR = "#78B9E8"
 DARK_BLUE = "#356B99"
-CARD_COLOR = "#FFFFFF"
 TEXT_COLOR = "#34536F"
 LIGHT_BLUE = "#DCEEFF"
 
@@ -58,56 +58,7 @@ class Voyage(ctk.CTk):
         self.show_dashboard()
 
     # ======================================
-    # 3. MEMBACA DATA JSON
-    # ======================================
-
-    def load_json(self, file_path):
-
-        try:
-            with open(file_path, "r", encoding="utf-8") as file:
-                data = json.load(file)
-
-                return data
-
-        except (FileNotFoundError, json.JSONDecodeError):
-            return []
-
-    # ======================================
-    # 4. MENGAMBIL NAMA PENGGUNA
-    # ======================================
-
-    def get_username(self):
-
-        settings = self.load_json(self.settings_file)
-
-        if isinstance(settings, dict):
-            return settings.get("username", "Traveler")
-
-        return "Traveler"
-
-    # ======================================
-    # 5. MENGAMBIL STATISTIK
-    # ======================================
-
-    def get_dashboard_statistics(self):
-
-        destinations = self.load_json(self.destinations_file)
-        trips = self.load_json(self.trips_file)
-
-        total_destinations = len(destinations)
-        total_trips = len(trips)
-
-        total_budget = sum(
-            trip.get("total_budget", 0)
-            for trip in trips
-            if isinstance(trip.get("total_budget", 0), (int, float))
-            and not isinstance(trip.get("total_budget", 0), bool)
-        )
-
-        return total_trips, total_destinations, total_budget
-
-    # ======================================
-    # 6. MEMBUAT SIDEBAR
+    # 3. MEMBUAT SIDEBAR
     # ======================================
 
     def create_sidebar(self):
@@ -176,7 +127,7 @@ class Voyage(ctk.CTk):
         footer.pack(side="bottom", pady=25)
 
     # ======================================
-    # 7. AREA KONTEN UTAMA
+    # 4. AREA KONTEN UTAMA
     # ======================================
 
     def create_main_area(self):
@@ -194,7 +145,7 @@ class Voyage(ctk.CTk):
         )
 
     # ======================================
-    # 8. MENGHAPUS KONTEN LAMA
+    # 5. MENGHAPUS KONTEN LAMA
     # ======================================
 
     def clear_main_area(self):
@@ -203,203 +154,27 @@ class Voyage(ctk.CTk):
             widget.destroy()
 
     # ======================================
-    # 9. DASHBOARD HOME
+    # 6. DASHBOARD HOME
     # ======================================
 
     def show_dashboard(self):
 
         self.clear_main_area()
 
-        # Mengambil data terbaru
-        total_trips, total_destinations, total_budget = (
-            self.get_dashboard_statistics()
-        )
-
-        username = self.get_username()
-
-        header = ctk.CTkFrame(
+        page = HomePage(
             self.main_area,
-            fg_color="transparent"
+            self.trips_file,
+            self.destinations_file,
+            self.settings_file
         )
 
-        header.pack(fill="x", padx=35, pady=(30, 10))
-
-        title = ctk.CTkLabel(
-            header,
-            text=f"Hello, {username}! ☁",
-            font=("Arial", 27, "bold"),
-            text_color=DARK_BLUE
-        )
-
-        title.pack(anchor="w")
-
-        description = ctk.CTkLabel(
-            header,
-            text="Ready to plan your next adventure?",
-            font=("Arial", 14),
-            text_color=TEXT_COLOR
-        )
-
-        description.pack(anchor="w", pady=5)
-
-        # Welcome card
-
-        welcome = ctk.CTkFrame(
-            self.main_area,
-            fg_color=PRIMARY_COLOR,
-            corner_radius=20,
-            height=150
-        )
-
-        welcome.pack(fill="x", padx=35, pady=20)
-        welcome.pack_propagate(False)
-
-        welcome_title = ctk.CTkLabel(
-            welcome,
-            text="Let's Explore the World! ✈",
-            font=("Arial", 23, "bold"),
-            text_color="#FFFFFF"
-        )
-
-        welcome_title.pack(
-            anchor="w",
-            padx=25,
-            pady=(30, 5)
-        )
-
-        welcome_text = ctk.CTkLabel(
-            welcome,
-            text="Your next beautiful journey starts here.",
-            font=("Arial", 14),
-            text_color="#FFFFFF"
-        )
-
-        welcome_text.pack(anchor="w", padx=25)
-
-        # Statistics title
-
-        stats_title = ctk.CTkLabel(
-            self.main_area,
-            text="Your Travel Overview",
-            font=("Arial", 20, "bold"),
-            text_color=DARK_BLUE
-        )
-
-        stats_title.pack(
-            anchor="w",
-            padx=35,
-            pady=(15, 10)
-        )
-
-        stats_frame = ctk.CTkFrame(
-            self.main_area,
-            fg_color="transparent"
-        )
-
-        stats_frame.pack(fill="x", padx=25)
-
-        # Dynamic statistics cards
-
-        self.create_stat_card(
-            stats_frame,
-            "✈",
-            "Total Trips",
-            str(total_trips)
-        )
-
-        self.create_stat_card(
-            stats_frame,
-            "♡",
-            "Destinations",
-            str(total_destinations)
-        )
-
-        self.create_stat_card(
-            stats_frame,
-            "$",
-            "Total Budget",
-            f"Rp {total_budget:,.0f}"
-        )
-
-        # Information card
-
-        info = ctk.CTkFrame(
-            self.main_area,
-            fg_color=CARD_COLOR,
-            corner_radius=18
-        )
-
-        info.pack(fill="x", padx=35, pady=25)
-
-        info_label = ctk.CTkLabel(
-            info,
-            text="☁  Your next adventure awaits!",
-            font=("Arial", 16, "bold"),
-            text_color=DARK_BLUE
-        )
-
-        info_label.pack(
-            anchor="w",
-            padx=20,
-            pady=(18, 5)
-        )
-
-        info_text = ctk.CTkLabel(
-            info,
-            text="Start by exploring destinations and creating your itinerary.",
-            font=("Arial", 12),
-            text_color=TEXT_COLOR
-        )
-
-        info_text.pack(
-            anchor="w",
-            padx=20,
-            pady=(0, 18)
-        )
-
-    # ======================================
-    # 10. KARTU STATISTIK
-    # ======================================
-
-    def create_stat_card(self, parent, icon, title, value):
-
-        card = ctk.CTkFrame(
-            parent,
-            fg_color=CARD_COLOR,
-            corner_radius=18
-        )
-
-        card.pack(
-            side="left",
+        page.pack(
             fill="both",
-            expand=True,
-            padx=10,
-            pady=5
+            expand=True
         )
 
-        ctk.CTkLabel(
-            card,
-            text=icon,
-            font=("Arial", 25),
-            text_color=PRIMARY_COLOR
-        ).pack(pady=(18, 5))
-
-        ctk.CTkLabel(
-            card,
-            text=title,
-            font=("Arial", 12),
-            text_color=TEXT_COLOR
-        ).pack()
-
-        ctk.CTkLabel(
-            card,
-            text=value,
-            font=("Arial", 21, "bold"),
-            text_color=DARK_BLUE
-        ).pack(pady=(5, 18))
-
     # ======================================
-    # 11. SISTEM NAVIGASI HALAMAN
+    # 7. SISTEM NAVIGASI HALAMAN
     # ======================================
 
     def show_page(self, page_class):
@@ -414,7 +189,7 @@ class Voyage(ctk.CTk):
         )
 
     # ======================================
-    # 12. MENU NAVIGASI
+    # 8. MENU NAVIGASI
     # ======================================
 
     def show_destinations(self):
@@ -434,7 +209,7 @@ class Voyage(ctk.CTk):
 
 
 # ==========================================
-# 13. MENJALANKAN APLIKASI
+# 9. MENJALANKAN APLIKASI
 # ==========================================
 
 if __name__ == "__main__":

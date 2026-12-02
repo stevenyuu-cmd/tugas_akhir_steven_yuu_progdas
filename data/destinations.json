@@ -46,6 +46,14 @@
         "category": "entertainment",
         "description": "shopping",
         "ticket_price": 10000000,
-        "image": "fe0e664ab1fd47d084e1de68e9dce239.jpg"
+        "image": "9b232b1ddc32494f906b912253ec7fdb.jpg"
+    },
+    {
+        "id": 7,
+        "name": "korea",
+        "city": "tes",
+        "category": "tes",
+        "description": "tes",
+        "ticket_price": 21000000
     }
 ]

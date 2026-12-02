@@ -3,6 +3,7 @@ import customtkinter as ctk
 import json
 from pathlib import Path
 from tkinter import messagebox
+from datetime import datetime, date
 
 
 class MyTripsPage(ctk.CTkFrame):
@@ -81,6 +82,62 @@ class MyTripsPage(ctk.CTkFrame):
             )
 
             return False
+
+    # =====================================
+    # CHECK TRIP STATUS
+    # =====================================
+
+    def check_trip_status(self, trip):
+
+        try:
+            end_date = datetime.strptime(
+                trip.get("end_date", ""),
+                "%d-%m-%Y"
+            ).date()
+
+        except ValueError:
+            return "Invalid Date"
+
+        today = date.today()
+
+        if end_date < today:
+            return "Overdue"
+
+        elif trip.get("is_ready", False):
+            return "Ready"
+
+        else:
+            return "Not Ready"
+
+    # =====================================
+    # TOGGLE TRIP READINESS
+    # =====================================
+
+    def toggle_trip_ready(self, trip):
+
+        if self.check_trip_status(trip) == "Overdue":
+            messagebox.showinfo(
+                "Trip Overdue",
+                "This trip has already passed its schedule."
+            )
+            return
+
+        old_status = trip.get("is_ready", False)
+
+        trip["is_ready"] = not old_status
+
+        if self.save_trips():
+
+            messagebox.showinfo(
+                "Success",
+                "Trip preparation status updated!"
+            )
+
+            self.display_trips()
+
+        else:
+            trip["is_ready"] = old_status
+            self.display_trips()
 
     # =====================================
     # HEADER
@@ -238,6 +295,35 @@ class MyTripsPage(ctk.CTkFrame):
             text_color="#356B99"
         ).pack(anchor="w", pady=3)
 
+        # Trip Status
+
+        status = self.check_trip_status(trip)
+
+        status_colors = {
+            "Ready": "#D5F5E3",
+            "Not Ready": "#FFF0CC",
+            "Overdue": "#FADBD8",
+            "Invalid Date": "#E5E7EB"
+        }
+
+        status_text_colors = {
+            "Ready": "#218838",
+            "Not Ready": "#B7791F",
+            "Overdue": "#C0392B",
+            "Invalid Date": "#555555"
+        }
+
+        ctk.CTkLabel(
+            info_frame,
+            text=f"Status: {status}",
+            font=("Arial", 13, "bold"),
+            text_color=status_text_colors[status],
+            fg_color=status_colors[status],
+            corner_radius=8,
+            padx=10,
+            pady=5
+        ).pack(anchor="w", pady=5)
+
         # Buttons
 
         button_frame = ctk.CTkFrame(
@@ -258,6 +344,25 @@ class MyTripsPage(ctk.CTkFrame):
             command=lambda t=trip: self.show_details(t)
         ).pack(pady=4)
 
+        # Ready / Not Ready Button
+
+        if status != "Overdue" and status != "Invalid Date":
+
+            button_text = (
+                "Mark Not Ready"
+                if trip.get("is_ready", False)
+                else "Mark Ready"
+            )
+
+            ctk.CTkButton(
+                button_frame,
+                text=button_text,
+                width=120,
+                fg_color="#78B9E8",
+                hover_color="#5599CC",
+                command=lambda t=trip: self.toggle_trip_ready(t)
+            ).pack(pady=4)
+
         ctk.CTkButton(
             button_frame,
             text="Delete",
@@ -273,6 +378,8 @@ class MyTripsPage(ctk.CTkFrame):
 
     def show_details(self, trip):
 
+        status = self.check_trip_status(trip)
+
         messagebox.showinfo(
             "Trip Details",
 
@@ -283,6 +390,8 @@ class MyTripsPage(ctk.CTkFrame):
             f'Start Date: {trip.get("start_date", "-")}\n'
 
             f'End Date: {trip.get("end_date", "-")}\n\n'
+
+            f'Trip Status: {status}\n\n'
 
             f'Total Budget: Rp '
             f'{trip.get("total_budget", 0):,}'
